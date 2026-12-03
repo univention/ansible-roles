@@ -251,7 +251,7 @@
       check_mode: false
       when:
         - "ucs_join_network_config_type == 'static'"
-        - "ucs_join_network_config_static_ip_config | ansible.utils.ipaddr('broadcast')"
+        - "(ucs_join_network_config_static_ip_config | ansible.utils.ipaddr('broadcast')) is ansible.builtin.truthy"
       tags:
         - "ucs_join_network_settings_static_interface_broadcast"
 
@@ -283,8 +283,8 @@
       check_mode: false
       when:
         - "ucs_join_network_config_type == 'static'"
-        - "ucs_join_network_settings_static_additional_interfaces_broadcast_item.value |
-          ansible.utils.ipaddr('broadcast')"
+        - "(ucs_join_network_settings_static_additional_interfaces_broadcast_item.value |
+          ansible.utils.ipaddr('broadcast')) is ansible.builtin.truthy"
       loop: "{{ ucs_join_network_config_static_additional_interfaces | default({}) | dict2items }}"
       loop_control:
         loop_var: "ucs_join_network_settings_static_additional_interfaces_broadcast_item"
