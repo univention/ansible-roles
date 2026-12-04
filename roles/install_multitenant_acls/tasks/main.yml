@@ -23,7 +23,9 @@
     - "install_multitenant_acls_disable_kerberos"
 
 - name: "install_multitenant_acls | Install Multitenat ACLs"
-  when: "install_multitenant_acls_server_type | default('master') != 'backup'"
+  when:
+    - "install_multitenant_acls_server_type | default('master') != 'backup'"
+    - "install_multitenant_acls_package_name | length > 0"
   tags:
     - "install_multitenant_acls"
   block:

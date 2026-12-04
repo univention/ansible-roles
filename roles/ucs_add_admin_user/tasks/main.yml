@@ -18,6 +18,8 @@
       - "password={{ ucs_add_admin_user_password }}"
       - "--set"
       - "PasswordRecoveryEmail={{ ucs_add_admin_user_recoveryemail }}"
+  register: "ucs_add_admin_user_create_result"
+  changed_when: "ucs_add_admin_user_create_result.stdout is not search('Object exists')"
   tags:
     - "ucs_add_admin_user"
     - "ucs_add_admin_user_add_user"
@@ -32,6 +34,8 @@
       - "cn=Domain Admins,cn=groups,{{ ucs_add_admin_user_basedn }}"
       - "--append"
       - "users=uid={{ ucs_add_admin_user_username }},cn=users,{{ ucs_add_admin_user_basedn }}"
+  register: "ucs_add_admin_user_domain_admins_result"
+  changed_when: "ucs_add_admin_user_domain_admins_result.stdout is not search('No modification')"
   tags:
     - "ucs_add_admin_user"
     - "ucs_add_admin_user_add_to_group"
@@ -46,6 +50,8 @@
       - "uid={{ ucs_add_admin_user_username }},cn=users,{{ ucs_add_admin_user_basedn }}"
       - "--set"
       - "primaryGroup=cn=Domain Admins,cn=groups,{{ ucs_add_admin_user_basedn }}"
+  register: "ucs_add_admin_user_primary_group_result"
+  changed_when: "ucs_add_admin_user_primary_group_result.stdout is not search('No modification')"
   tags:
     - "ucs_add_admin_user"
     - "ucs_add_admin_user_set_primary_group"
@@ -60,6 +66,8 @@
       - "uid={{ ucs_add_admin_user_username }},cn=users,{{ ucs_add_admin_user_basedn }}"
       - "--set"
       - "{{ ucs_add_admin_user_attrib_item.key }}={{ ucs_add_admin_user_attrib_item.value }}"
+  register: "ucs_add_admin_user_attrib_result"
+  changed_when: "ucs_add_admin_user_attrib_result.stdout is not search('No modification')"
   loop: "{{ ucs_add_admin_user_attrib_list | dict2items }}"
   loop_control:
     loop_var: "ucs_add_admin_user_attrib_item"
@@ -78,6 +86,8 @@
       - "cn={{ ucs_add_admin_user_group_item }},cn=groups,{{ ucs_add_admin_user_basedn }}"
       - "--append"
       - "users=uid={{ ucs_add_admin_user_username }},cn=users,{{ ucs_add_admin_user_basedn }}"
+  register: "ucs_add_admin_user_groups_result"
+  changed_when: "ucs_add_admin_user_groups_result.stdout is not search('No modification')"
   loop: "{{ ucs_add_admin_user_group_list }}"
   loop_control:
     loop_var: "ucs_add_admin_user_group_item"
@@ -93,6 +103,7 @@
     responses:
       Username: "{{ ucs_add_admin_user_username }}"
       Password: "{{ ucs_add_admin_user_password }}"
+  when: "ucs_add_admin_user_recoveryemail | length > 0"
   tags:
     - "ucs_add_admin_user"
     - "ucs_add_admin_user_trigger_password_recovery"

@@ -34,7 +34,7 @@
 - name: "configure_logrotate | Set logrotate rotate count"
   univention.ucs_modules.univention_config_registry:
     keys:
-      logrotate/rotate/count: "{{ configure_logrotate_rotate_count }}"
+      logrotate/rotate/count: "{{ configure_logrotate_rotate_count | string }}"
   tags:
     - "configure_logrotate_rotate_count"
     - "configure_logrotate"
@@ -50,7 +50,7 @@
 - name: "configure_logrotate | Set syslog logrotate count"
   univention.ucs_modules.univention_config_registry:
     keys:
-      logrotate/syslog/rotate/count: "{{ configure_logrotate_syslog_rotate_count }}"
+      logrotate/syslog/rotate/count: "{{ configure_logrotate_syslog_rotate_count | string }}"
   tags:
     - "configure_logrotate_syslog_rotate_count"
     - "configure_logrotate"

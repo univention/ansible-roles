@@ -4,4 +4,4 @@
   roles:
     - role: "univention.ucs_roles.univention_remove"
       vars:
-        univention_remove_name: ""
+        univention_remove_name: "jq"

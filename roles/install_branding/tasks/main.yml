@@ -18,6 +18,7 @@
     name: "univention_install"
   vars:
     univention_install_name: "{{ install_branding_customer_branding_package }}"
+  when: "install_branding_customer_branding_package | length > 0"
   tags:
     - "install_branding"
     - "install_branding_update_packages"

@@ -2,6 +2,7 @@
 - name: "univention_prune_kernels | check for purging kernels"
   ansible.builtin.command: "univention-prune-kernels --dry-run --verbose"
   register: "univention_prune_kernels_check"
+  changed_when: false
   tags:
     - "univention_prune_kernels"
     - "univention_prune_kernels_check"

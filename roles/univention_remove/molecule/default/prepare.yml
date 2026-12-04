@@ -1,0 +1,8 @@
+---
+- name: "Prepare"
+  hosts: "all"
+  tasks:
+    - name: "Install a package that is removed during converge"
+      ansible.builtin.command:
+        cmd: "univention-install --yes jq"
+      changed_when: true

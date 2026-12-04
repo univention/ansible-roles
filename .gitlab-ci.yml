@@ -118,6 +118,7 @@ run_molecule_tests:
       # valid UCS license, so any univention-app install fails with
       # must_have_valid_license):
       # configure_monitoring install_lets_encrypt install_service_selfservice
+      # workaround_acmetiny_upgrade (patches files of the letsencrypt app)
       for role in \
         add_local_user \
         cleanup_portal \
@@ -169,7 +170,6 @@ run_molecule_tests:
         univention_upgrade \
         update_users_ssh_keys \
         use_trusted_cert \
-        workaround_acmetiny_upgrade \
         workaround_high_mtu; do
         echo "=== Testing role: ${role} ==="
         if ! (cd "${CI_PROJECT_DIR}/roles/${role}" && molecule test); then
