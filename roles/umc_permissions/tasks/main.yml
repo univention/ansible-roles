@@ -14,6 +14,22 @@
     - "umc_permissions"
     - "umc_permissions_policy"
   block:
+    - name: "umc_permissions | Create policies/umc"
+      ansible.builtin.command:
+        argv:
+          - "udm"
+          - "policies/umc"
+          - "create"
+          - "--ignore_exists"
+          - "--position"
+          - "cn=UMC,cn=policies,{{ umc_permissions_basedn }}"
+          - "--set"
+          - "name=only-users-and-groups"
+      changed_when: "umc_permissions_create_only_users_and_groups.stdout is not search('Object exists: ')"
+      register: "umc_permissions_create_only_users_and_groups"
+      tags:
+        - "umc_permissions_policy_create"
+
     - name: "umc_permissions | Modifly policies/umc"
       ansible.builtin.command:
         argv:
@@ -132,6 +148,22 @@
       tags:
         - "umc_permissions_policy_userreports_add_policy"
 
+- name: "umc_permissions | Get current operations of udm-users"
+  ansible.builtin.command:
+    argv:
+      - "udm"
+      - "settings/umc_operationset"
+      - "list"
+      - "--filter"
+      - "cn=udm-users"
+      - "--position"
+      - "cn=operations,cn=UMC,cn=univention,{{ umc_permissions_basedn }}"
+  changed_when: false
+  register: "umc_permissions_current_udm_groups_result"
+  tags:
+    - "umc_permissions"
+    - "umc_permissions_allow_groups_add_to_users"
+
 - name: "umc_permissions | Allow groups to be added to user"
   ansible.builtin.command:
     argv:
@@ -142,11 +174,29 @@
       - "cn=udm-users,cn=operations,cn=UMC,cn=univention,{{ umc_permissions_basedn }}"
       - "--append"
       - "operation=udm/syntax/choices objectType=groups/group"
-  changed_when: "umc_permissions_append_udm_groups_result.stdout is not search('No modification: ')"
+  when: >-
+    'operation: udm/syntax/choices objectType=groups/group' not in
+    umc_permissions_current_udm_groups_result.stdout_lines | map('trim') | list
   register: "umc_permissions_append_udm_groups_result"
   tags:
     - "umc_permissions"
     - "umc_permissions_allow_groups_add_to_users"
+
+- name: "umc_permissions | Get current operations of udm-groups"
+  ansible.builtin.command:
+    argv:
+      - "udm"
+      - "settings/umc_operationset"
+      - "list"
+      - "--filter"
+      - "cn=udm-groups"
+      - "--position"
+      - "cn=operations,cn=UMC,cn=univention,{{ umc_permissions_basedn }}"
+  changed_when: false
+  register: "umc_permissions_current_udm_users_result"
+  tags:
+    - "umc_permissions"
+    - "umc_permissions_allow_users_add_to_groups"
 
 - name: "umc_permissions | Allow users to be added to groups"
   ansible.builtin.command:
@@ -158,7 +208,9 @@
       - "cn=udm-groups,cn=operations,cn=UMC,cn=univention,{{ umc_permissions_basedn }}"
       - "--append"
       - "operation=udm/syntax/choices objectType=users/user"
-  changed_when: "umc_permissions_append_udm_users_result.stdout is not search('No modification: ')"
+  when: >-
+    'operation: udm/syntax/choices objectType=users/user' not in
+    umc_permissions_current_udm_users_result.stdout_lines | map('trim') | list
   register: "umc_permissions_append_udm_users_result"
   tags:
     - "umc_permissions"

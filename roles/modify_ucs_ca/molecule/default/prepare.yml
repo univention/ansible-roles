@@ -1,0 +1,14 @@
+---
+- name: "Prepare"
+  hosts: "all"
+  tasks:
+    - name: "Check if the certificate for the external domain exists"
+      ansible.builtin.stat:
+        path: "/etc/univention/ssl/portal.molecule.example.com/cert.pem"
+      register: "modify_ucs_ca_prepare_cert"
+
+    - name: "Create the certificate for the external domain"
+      ansible.builtin.command:
+        cmd: "univention-certificate new -name portal.molecule.example.com"
+      changed_when: true
+      when: "not modify_ucs_ca_prepare_cert.stat.exists"

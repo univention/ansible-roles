@@ -1,7 +1,20 @@
 ---
 - name: "Converge"
   hosts: "all"
+  pre_tasks:
+    - name: "Create temporary directory for workaround files"
+      ansible.builtin.tempfile:
+        state: "directory"
+        suffix: "acmetiny"
+      register: "workaround_acmetiny_upgrade_molecule_temp_dir"
+      changed_when: false
   roles:
     - role: "univention.ucs_roles.workaround_acmetiny_upgrade"
       vars:
-        workaround_acmetiny_upgrade_temp_dir: "/tmp"
+        workaround_acmetiny_upgrade_temp_dir: "{{ workaround_acmetiny_upgrade_molecule_temp_dir }}"
+  post_tasks:
+    - name: "Remove temporary directory"
+      ansible.builtin.file:
+        path: "{{ workaround_acmetiny_upgrade_molecule_temp_dir.path }}"
+        state: "absent"
+      changed_when: false

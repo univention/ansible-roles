@@ -30,8 +30,12 @@
 
 - name: "Get current alternative names"
   ansible.builtin.set_fact:
-    modify_ucs_ca_current_alternative_name: "{{ modify_ucs_ca_existing_openssl['content'] | b64decode | \
-      regex_search('(?sm)\\ [ v3_req \\][^\\[]+') | regex_search('subjectAltName *= *([^\\n]+)') }}"
+    modify_ucs_ca_current_alternative_name: >-
+      {{ modify_ucs_ca_existing_openssl['content'] | b64decode
+      | regex_search('(?sm)\[ v3_req \][^\[]+')
+      | default('', true)
+      | regex_search('subjectAltName *= *[^\n]+')
+      | default('', true) }}
   tags:
     - "modify_ucs_ca"
     - "modify_ucs_ca_get_current_alternative_name"
@@ -43,27 +47,33 @@
   tags:
     - "modify_ucs_ca"
     - "modify_ucs_ca_modify"
+  vars:
+    modify_ucs_ca_current_file_content: "{{ modify_ucs_ca_existing_openssl['content'] | b64decode }}"
+    modify_ucs_ca_current_section: >-
+      {{ modify_ucs_ca_current_file_content
+      | regex_search('(?sm)\[ v3_req \][^\[]+')
+      | default('', true) }}
   block:
     - name: "Replace existing subjectAltName line"
-      vars:
-        modify_ucs_ca_current_new_file_content_section: "{{ modify_ucs_ca_existing_openssl['content'] | b64decode | \
-          regex_search('(?sm)\\ [ v3_req \\][^\\[]+') | regex_replace('subjectAltName *= *([^\\n]+)', \
-          modify_ucs_ca_current_alternative_name_new) }}"
       ansible.builtin.set_fact:
-        modify_ucs_ca_current_new_file_content: "{{ modify_ucs_ca_existing_openssl['content'] | b64decode | \
-          regex_replace('(?sm)\\ [ v3_req \\][^\\[]+', modify_ucs_ca_current_new_file_content_section) }}"
+        modify_ucs_ca_current_new_file_content: >-
+          {{ modify_ucs_ca_current_file_content
+          | replace(modify_ucs_ca_current_section,
+          modify_ucs_ca_current_section
+          | regex_replace('subjectAltName *= *[^\n]+', modify_ucs_ca_current_alternative_name_new)) }}
       when: "modify_ucs_ca_current_alternative_name | length > 0"
       tags:
         - "modify_ucs_ca_modify_replace_existing_line"
 
     - name: "Add subjectAltName to file"
-      vars:
-        modify_ucs_ca_current_new_file_content_section: "{{ modify_ucs_ca_existing_openssl['content'] | b64decode | \
-          regex_search('(?sm)\\ [ v3_req \\][^\\[]+') + '\n' + modify_ucs_ca_current_alternative_name_new + '\n\n' }}"
       ansible.builtin.set_fact:
-        modify_ucs_ca_current_new_file_content: "{{ modify_ucs_ca_existing_openssl['content'] | b64decode | \
-          regex_replace('(?sm)\\ [ v3_req \\][^\\[]+', modify_ucs_ca_current_new_file_content_section) }}"
-      when: "modify_ucs_ca_current_alternative_name | length == 0"
+        modify_ucs_ca_current_new_file_content: >-
+          {{ modify_ucs_ca_current_file_content
+          | replace(modify_ucs_ca_current_section,
+          (modify_ucs_ca_current_section | trim) ~ '\n' ~ modify_ucs_ca_current_alternative_name_new ~ '\n\n') }}
+      when:
+        - "modify_ucs_ca_current_alternative_name | length == 0"
+        - "modify_ucs_ca_current_section | length > 0"
       tags:
         - "modify_ucs_ca_modify_add_new_line"
 

@@ -1,4 +1,14 @@
 ---
+- name: "Check if the portal package is already installed"
+  ansible.builtin.command:
+    cmd: "dpkg-query --show --showformat='${db:Status-Status}' univention-portal"
+  register: "install_service_new_portal_package_status"
+  changed_when: false
+  failed_when: false
+  tags:
+    - "install_service_new_portal"
+    - "install_service_new_portal_install_app"
+
 - name: "Install New Portal app"
   ansible.builtin.include_role:
     name: "install_packages"
@@ -8,6 +18,8 @@
     install_packages_force_package_upgrade: "{{ install_service_new_portal_force_package_upgrade }}"
     install_packages_install_apps:
       - "univention-portal"
+  # From UCS 5.0 on the portal is part of the base system and no longer an app.
+  when: "install_service_new_portal_package_status.stdout != 'installed'"
   tags:
     - "install_service_new_portal"
     - "install_service_new_portal_install_app"

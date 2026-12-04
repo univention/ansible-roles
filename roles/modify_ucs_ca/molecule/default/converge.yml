@@ -4,4 +4,6 @@
   roles:
     - role: "univention.ucs_roles.modify_ucs_ca"
       vars:
-        modify_ucs_ca_external_domain_name: ""
+        modify_ucs_ca_external_domain_name: "portal.molecule.example.com"
+        modify_ucs_ca_external_domain_part: "molecule.example.com"
+        modify_ucs_ca_external_domain_prefix: "portal"

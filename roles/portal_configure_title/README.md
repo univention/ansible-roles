@@ -9,7 +9,7 @@ none
 #### Role Variables
 
 - `portal_configure_title_basedn`(string): The LDAP base domain name.
-- `portal_configure_title_titles`(list): The new portal titles with locale in format like `de_DE "Cool Portal (Univention)"`.
+- `portal_configure_title_titles`(dict): The new portal titles, with the locale as key and the title as value, like `de_DE: "Cool Portal (Univention)"`.
 
 #### Dependencies
 
@@ -26,8 +26,8 @@ none
       vars:
         portal_configure_title_basedn: "dc=example,dc=com"
         portal_configure_title_titles:
-          - "en_US \"My Portal (Univention)\""
-          - "de_DE \"Mein Portal (Univention)\""
+          en_US: "My Portal (Univention)"
+          de_DE: "Mein Portal (Univention)"
 ```
 
 #### License

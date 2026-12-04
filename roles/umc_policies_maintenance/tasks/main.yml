@@ -18,7 +18,7 @@
           - "--set"
           - "hour={{ umc_policies_maintenance_patchhour }}"
           - "--set"
-          - "minute={{ umc_policies_maintenance_patchminute }}"
+          - "minute={{ umc_policies_maintenance_patchminute | int }}"
           - "--append"
           - "month=January"
           - "--append"
@@ -45,7 +45,7 @@
           - "month=December"
           - "--set"
           - "weekday={{ umc_policies_maintenance_patchday }}"
-      changed_when: "umc_policies_maintenance_edit_maintenance_result.stdout is not search('value exists')"
+      changed_when: "umc_policies_maintenance_edit_maintenance_result.stdout is not search('No modification')"
       register: "umc_policies_maintenance_edit_maintenance_result"
       tags:
         - "umc_policies_maintenance_edit_maintenance"
