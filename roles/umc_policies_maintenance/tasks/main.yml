@@ -18,7 +18,7 @@
           - "--set"
           - "hour={{ umc_policies_maintenance_patchhour }}"
           - "--set"
-          - "minute={{ umc_policies_maintenance_patchminute | int }}"
+          - "minute={{ '%02d' | format(umc_policies_maintenance_patchminute | int) }}"
           - "--append"
           - "month=January"
           - "--append"
